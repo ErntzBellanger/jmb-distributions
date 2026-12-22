@@ -1,0 +1,152 @@
+/* Couleurs du logo JMB, chargées en dernier : bleu #093b84 (lettres) et vert #59a131 (arche, point, DISTRIBUTIONS).
+   Bleu nuit = le bleu du logo assombri. Le vert clair sert aux petits textes : le vert exact y serait trop sombre pour être lu.
+   Tous les boutons d'action sont verts, à texte bleu nuit. */
+:root {
+  --bleu: #093b84; --vert: #59a131; --vert-clair: #7fcb52; --nuit: #05193b;
+  --bg: var(--nuit); --bg-2: #07204a; --surf: #0a2a5c; --surf-2: #0d346f;
+  --line: rgba(190, 214, 250, .16); --line-2: rgba(190, 214, 250, .32);
+  --tx: #f3f7fd; --tx-2: #b3c4df; --tx-3: #9db1d0;
+  --act: #62ad38; --ac: var(--vert-clair);
+}
+::selection { background: var(--vert); color: var(--nuit); }
+
+/* Logo : ses vraies couleurs, sans filtre */
+.brand img, .ft__logo { filter: none; }
+
+/* Boutons */
+.btn, #mnav .btn { color: #041430; }
+.btn:hover::before { background: #7cc551; }
+.btn--ghost { color: var(--tx); }
+.btn--ghost::before { background: rgba(9, 59, 132, .55); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn--ghost:hover::before { background: rgba(9, 59, 132, .9); }
+.chip { color: #dbe6f7; }
+.chip[aria-pressed="true"] { color: #041430; }
+
+/* En-tête et film : voiles bleu nuit, jamais noirs */
+.hdr.is-solid { background: var(--nuit); }
+.hdr::after { background: var(--line); }
+body:not(.mood) .chap button:not([aria-current]):not(:hover) { color: #dfe9f8; }
+.mnav { background: rgba(5, 25, 59, .97); }
+.film__stage { background: var(--nuit); }
+.film__veil { background:
+  linear-gradient(180deg, rgba(5, 22, 52, .84) 0, rgba(5, 22, 52, .56) 9%, rgba(5, 22, 52, 0) 21%),
+  linear-gradient(0deg, rgba(5, 22, 52, .92) 0, rgba(5, 22, 52, .68) 30%, rgba(5, 22, 52, .18) 52%, rgba(5, 22, 52, 0) 62%); }
+.hero__sub, .cap .p, .p--l { color: #e2ebf9; }
+.svcs::before { background: linear-gradient(180deg, rgba(5, 25, 59, 0), var(--bg)); }
+
+/* Rayons : l'icône et le filet passent au vert, la ligne survolée au bleu du logo */
+.rayons .svc-i__ico { color: var(--vert-clair); }
+.rayons .svc-i:hover { background: var(--bleu); }
+
+/* Commander : une icône par étape, reliée à la suivante par un filet */
+.step__ico { position: relative; display: flex; align-items: center; margin-bottom: 28px; }
+.step__ico svg { flex: none; width: 112px; height: 112px; padding: 26px; background: var(--bleu); color: var(--vert-clair); transition: background .3s, color .3s; }
+.step:hover .step__ico svg { background: var(--act); color: #041430; }
+.step__ico::after { content: ""; flex: 1; height: 1px; margin: 0 -14px 0 14px; background: var(--line-2); }
+.step:last-child .step__ico::after { content: none; }
+
+/* Le magasin : la section pleine, au bleu exact du logo */
+#magasin { background: var(--bleu); padding-top: clamp(80px, 9vw, 130px); --surf: #0b4597; --tx-2: #cddcf3; }
+.hor { display: grid; grid-template-columns: 9.2em auto; }
+.cta .horaires { color: #e2ebf9; }
+.faqs { padding-top: clamp(96px, 11vw, 160px); }
+.bento__i::after { background: linear-gradient(180deg, rgba(5, 25, 59, 0) 46%, rgba(5, 25, 59, .86) 100%); }
+.bento__i img, .bento__i:hover img, .bento__i:focus-visible img { filter: none; }
+.bento__i::after { background: linear-gradient(180deg, rgba(5, 25, 59, 0) 40%, rgba(5, 25, 59, .72) 78%, rgba(5, 25, 59, .90) 100%); }
+.bento__i--b img { object-position: 50% 62%; }
+.bento__i--e img { object-position: 50% 92%; }
+.bento__i--f img { object-position: 50% 78%; }
+.bento__note { margin: 14px 0 0; font-size: 15px; color: var(--tx-2); }
+.pm::before, .pm::after { background: var(--vert-clair); height: 2px; }
+
+/* Contact */
+.cta__bg::after { background: linear-gradient(180deg, var(--bg) 0%, rgba(5, 25, 59, .60) 30%, rgba(5, 25, 59, .54) 70%, var(--bg) 100%); }
+.brief, .cta--brief form.brief { background: rgba(5, 25, 59, .90); }
+.fld input, .fld select, .fld textarea { box-shadow: inset 0 0 0 1px rgba(190, 214, 250, .4); }
+.fld :is(input, textarea)::placeholder { color: #9fb3d2; }
+.fld select option { background: #0a2a5c; }
+
+/* Pied de page blanc : le logo y garde ses couleurs d'origine */
+.ft { background: #fff; color: #0b2a5a; --tx: #093b84; --tx-2: #3c5377; --tx-3: #4d6285; --line: rgba(9, 59, 132, .18); --line-2: rgba(9, 59, 132, .35); }
+.ft .ftm__nav a, .ftm__mail { color: #093b84; }
+.ft .ftm__nav a:hover, .ftm__mail:hover { color: #3b7a1b; }
+.ft :focus-visible { outline-color: #093b84; }
+
+@media (max-width: 860px) {
+  .film__veil { background:
+    linear-gradient(180deg, rgba(5, 22, 52, .88) 0, rgba(5, 22, 52, 0) 18%),
+    linear-gradient(0deg, rgba(5, 25, 59, .96) 0, rgba(5, 25, 59, .86) 30%, rgba(5, 25, 59, .32) 50%, rgba(5, 25, 59, 0) 60%); }
+  .bento { grid-auto-rows: 150px; }
+  .bento .bento__i figcaption { left: 14px; bottom: 11px; font-size: 18px; }
+  .bento__i::after { background: linear-gradient(180deg, rgba(5, 25, 59, 0) 38%, rgba(5, 25, 59, .84) 74%, rgba(5, 25, 59, .92) 100%); }
+  .step__ico { margin-bottom: 18px; }
+  .step__ico svg { width: 84px; height: 84px; padding: 19px; }
+  .step__ico::after { content: none; }
+}
+
+/* Film sur ordinateur : le voile se concentre à gauche, sous le texte ; à droite les produits gardent leur éclat */
+@media (min-width: 861px) {
+  .film__veil { background:
+    linear-gradient(180deg, rgba(5, 22, 52, .84) 0, rgba(5, 22, 52, .56) 9%, rgba(5, 22, 52, 0) 21%),
+    linear-gradient(0deg, rgba(5, 22, 52, .55) 0, rgba(5, 22, 52, .14) 14%, rgba(5, 22, 52, 0) 28%),
+    radial-gradient(74% 68% at 0% 100%, rgba(5, 22, 52, .92) 0, rgba(5, 22, 52, .84) 45%, rgba(5, 22, 52, .5) 74%, rgba(5, 22, 52, 0) 100%); }
+  .cap .p { max-width: 430px; text-wrap: balance; }
+  /* fenêtre large et peu haute : titre d'accueil réduit pour laisser le portable visible */
+  .hero .d1 { font-size: clamp(34px, min(4.25vw, 7.2vh), 70px); }
+}
+@media (min-width: 861px) and (max-height: 800px) { .hero__sub { margin-top: 14px; font-size: 17px; } .hero__cta { margin-top: 20px; } }
+
+/* Téléphones peu hauts et tablettes : tout le film tient entre l'en-tête et le texte, bords fondus dans le bleu nuit */
+@media (max-width: 860px) and (min-aspect-ratio: 54/100) and (max-aspect-ratio: 1/1) {
+  .film__layer { --fh: min(142.1vw, 82vh); --fh: min(142.1vw, 82svh); inset: auto; top: 46px; left: 50%; height: var(--fh); width: min(100vw, calc(var(--fh) * .7031)); transform: translateX(-50%);
+    -webkit-mask: linear-gradient(180deg, transparent 0, #000 6%, #000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in;
+    mask: linear-gradient(180deg, transparent 0, #000 6%, #000 84%, transparent 100%) intersect, linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+}
+@media (max-width: 860px) and (min-aspect-ratio: 60/100) and (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .hero__sub { display: none; }
+  .hero__cta { margin-top: 20px; }
+}
+@media (max-width: 860px) and (min-aspect-ratio: 60/100) and (max-aspect-ratio: 1/1) and (max-height: 620px) {
+  .cap { bottom: 20px; }
+  .cap .d2 { font-size: 27px; margin-bottom: 10px; }
+  .cap .p { font-size: 15px; line-height: 1.38; }
+  .cap__go { margin-top: 10px; }
+}
+
+
+/* Orbite des produits (assets/js/orbite.js) : au-dessus du voile, sous les textes */
+.orbite { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.orbite img { position: absolute; left: 0; top: 0; max-width: none; visibility: hidden; will-change: transform, opacity; }
+
+@media (min-width: 861px) {
+  /* Accueil : le texte tient dans une bande en bas, le logo et l'orbite occupent tout le reste */
+  .hero { padding-bottom: 34px; }
+  .hero__bl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; max-width: none; width: 100%; }
+  .hero .d1 { grid-column: 1; font-size: clamp(27px, min(2.75vw, 5.6vh), 50px); line-height: 1.08; }
+  .hero__sub { grid-column: 1; margin: 8px 0 0; max-width: none; font-size: 17px; text-wrap: pretty; }
+  .hero__cta { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; }
+  /* voile : bas de l'écran à l'accueil, côté gauche dans les chapitres */
+  .film__veil { background:
+    linear-gradient(180deg, rgba(5, 22, 52, .84) 0, rgba(5, 22, 52, .5) 8%, rgba(5, 22, 52, 0) 17%),
+    linear-gradient(0deg, rgba(5, 22, 52, .92) 0, rgba(5, 22, 52, .80) 13%, rgba(5, 22, 52, .22) 24%, rgba(5, 22, 52, 0) 32%); }
+  .film__veil::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;
+    background: radial-gradient(74% 68% at 0% 100%, rgba(5, 22, 52, .92) 0, rgba(5, 22, 52, .84) 45%, rgba(5, 22, 52, .5) 74%, rgba(5, 22, 52, 0) 100%); }
+  body:not([data-chapter="0"]) .film__veil::before { opacity: 1; }
+}
+@media (min-width: 1081px) { .hero .ln { display: inline-block; vertical-align: bottom; } .hero .ln:first-child { margin-right: .26em; } }
+@media (min-width: 861px) and (max-height: 800px) { .hero { padding-bottom: 24px; } .hero__sub { margin-top: 6px; font-size: 16px; } .hero__cta { margin: 0; } }
+/* fenêtre très large et peu haute : l'image descend un peu pour garder le logo au milieu de l'orbite */
+@media (min-width: 861px) and (min-aspect-ratio: 19/10) { .film__layer img, .film__layer video { object-position: 50% 14%; } }
+
+.nb { white-space: nowrap; }
+
+/* Images du magasin : chacune mène à la page de son rayon */
+a.bento__i { display: block; color: var(--tx); }
+.bento .bento__i .bento__t { font-size: 19px; }
+.bento__t { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 19px; }
+.bento__t svg { flex: none; color: var(--vert-clair); transition: transform .45s var(--ease); }
+a.bento__i:hover .bento__t svg, a.bento__i:focus-visible .bento__t svg { transform: translateX(5px); }
+a.bento__i:focus-visible { outline: 2px solid var(--vert-clair); outline-offset: 3px; }
+@media (max-width: 860px) { .bento__t { left: 14px; right: 12px; bottom: 11px; } .bento .bento__i .bento__t { font-size: 17px; } }
+/* Titres : assez de place autour de la ligne pour les accents des capitales et la queue des q, p et y */
+.sec .ln, .cta .ln { padding-block: .2em .3em; margin-block: -.2em -.3em; }
