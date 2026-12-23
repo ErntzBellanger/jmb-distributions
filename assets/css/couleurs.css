@@ -150,3 +150,19 @@ a.bento__i:focus-visible { outline: 2px solid var(--vert-clair); outline-offset:
 @media (max-width: 860px) { .bento__t { left: 14px; right: 12px; bottom: 11px; } .bento .bento__i .bento__t { font-size: 17px; } }
 /* Titres : assez de place autour de la ligne pour les accents des capitales et la queue des q, p et y */
 .sec .ln, .cta .ln { padding-block: .2em .3em; margin-block: -.2em -.3em; }
+
+/* Flèche « Haut de page » (créée par studio.js) : sous le menu mobile, au-dessus du contenu */
+.haut { position: fixed; z-index: 40; right: 24px; bottom: 24px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  color: #fff; background: var(--bleu); border: 1px solid rgba(190, 214, 250, .55); border-radius: 0; opacity: 0; visibility: hidden; transform: translateY(calc(var(--monte, 0px) + 10px));
+  transition: opacity .3s ease, visibility .3s, background .25s ease, color .25s ease; }
+.haut.is-on { opacity: 1; visibility: visible; transform: translateY(var(--monte, 0px)); }
+.haut:hover { background: var(--act); color: #041430; }
+.haut:focus-visible { outline: 2px solid var(--vert-clair); outline-offset: 3px; }
+body.menu-open .haut { opacity: 0; visibility: hidden; }
+@media (max-width: 860px) { .haut { right: 14px; bottom: 16px; } }
+/* Animations désactivées : la suite de la page passe au-dessus des textes du film (sinon le titre pouvait y rester 2 ou 3 s) */
+@media (prefers-reduced-motion: reduce) { main > .sec, main > .cta { z-index: 7; } }
+
+/* Le film se prolonge d'un écran sous la section suivante : sa couche de textes laisse passer les clics (les boutons du film restent actifs) */
+.film__bands { pointer-events: none; }
+.band .cap a { pointer-events: auto; }

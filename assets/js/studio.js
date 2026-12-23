@@ -14,6 +14,23 @@
     });
   });
 
+  // Flèche « Haut de page », sur toutes les pages : après le film à l'accueil (la section suivante recouvre son dernier écran), dès un demi-écran de défilement ailleurs.
+  const haut = document.createElement('button'); haut.type = 'button'; haut.className = 'haut'; haut.setAttribute('aria-label', 'Revenir en haut de la page');
+  haut.innerHTML = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V4M4.500 9.500L10 4l5.500 5.500"/></svg>';
+  document.body.append(haut);
+  const film = document.getElementById('film'), pied = $('.ft__bot'); let prevu = 0;
+  const placer = () => {
+    prevu = 0;
+    haut.classList.toggle('is-on', film ? film.getBoundingClientRect().bottom < innerHeight * 1.5 : scrollY > innerHeight * .5);
+    // en bas de page, elle monte pour laisser lisible la dernière ligne
+    haut.style.setProperty('--monte', -Math.max(0, pied ? innerHeight - pied.getBoundingClientRect().top : 0).toFixed(0) + 'px');
+  };
+  const demander = () => { if (!prevu) prevu = requestAnimationFrame(placer); };
+  addEventListener('scroll', demander, { passive: true }); addEventListener('resize', demander); addEventListener('load', demander); placer();
+  haut.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const m = $('.brand'); if (m) m.focus({ preventScroll: true });
+  });
   const form = $('[data-brief]');
   if (!form) return;
   const choisir = (b) => $$('.chip', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
