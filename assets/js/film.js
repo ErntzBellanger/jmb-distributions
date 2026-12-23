@@ -9,6 +9,8 @@
   const { clamp, smoothRange } = window.FScrub;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const V = window.FILM_MARQUE || {};
+  // Téléphone et tablette debout : un seul écran d'accueil, clair, qui défile avec la page (pas de chapitres)
+  const court = matchMedia('(max-width: 860px)');
   // rotation du logo (en degrés) au début et à la fin de chaque chapitre — mêmes valeurs que les images clés 3D
   const YAW = [[-30, -15], [-15, 0], [0, 7.5], [7.5, 15], [15, 30]];
   const chapters = YAW.map((_, i) => ({ clip: V.clips ? V.clips[i] : null, mobileClip: V.mobile ? V.mobile[i] : null, remap: V.remap ? V.remap[i] : null }));
@@ -55,7 +57,7 @@
     document.body.append(nav);
   }
   // mouvement réduit : chaque chapitre montre son image d'arrivée (le gros plan), aucune vidéo téléchargée
-  if (reduce) root.querySelectorAll('.film__layer img[data-end]').forEach((im) => { const s = im.parentElement.querySelector('source'); if (s) s.srcset = im.dataset.end.replace('.jpg', '-m.jpg'); im.src = im.dataset.end; });
+  if (reduce) root.querySelectorAll('.film__layer img[data-end]').forEach((im) => { im.src = im.dataset.end; });   // sur mobile, <source> garde l'image claire de l'accueil
   const rots = [...root.querySelectorAll('[data-rot]')];
   const copies = [...root.querySelectorAll('[data-copy]')];
   const fmt = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + '°';
@@ -155,7 +157,8 @@
   };
 
   const engine = window.FScrub.initScrollScrub(root, chapters, {
-    idle: { seconds: 14, max: .62 },
+    idle: { seconds: 14, max: court.matches ? 1 : .62 },
+    seul: () => court.matches,
     play: [1, 1, 1, 1, .72],   // dernier chapitre : l'orbite finale reste nette avant que la page ne la recouvre
     navAt: [0, .5, .5, .5, .5],
     onActive(i) { document.body.dataset.chapter = String(i); },
@@ -191,7 +194,7 @@
     if (!moved && y > 4) { moved = true; cue && cue.classList.add('is-moved'); }
     // fin du film : la page recouvre la dernière image, qui remonte à 0,2× (profondeur)
     const k = clamp((y - (filmEnd - innerHeight)) / innerHeight);
-    stage.style.transform = k > 0 ? `translate3d(0,${(-k * .2 * innerHeight).toFixed(1)}px,0)` : '';
+    stage.style.transform = k > 0 && !court.matches ? `translate3d(0,${(-k * .2 * innerHeight).toFixed(1)}px,0)` : '';
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 

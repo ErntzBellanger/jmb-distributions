@@ -166,3 +166,43 @@ body.menu-open .haut { opacity: 0; visibility: hidden; }
 /* Le film se prolonge d'un écran sous la section suivante : sa couche de textes laisse passer les clics (les boutons du film restent actifs) */
 .film__bands { pointer-events: none; }
 .band .cap a { pointer-events: auto; }
+
+/* Petits écrans d'ordinateur : le menu se centre dans la place libre, pour ne jamais toucher « Appeler » */
+@media (min-width: 861px) and (max-width: 1240px) {
+  .hdr { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .hdr nav { justify-self: center; }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  .chap { gap: 12px; }
+  .hdr__r { gap: 14px; }
+}
+
+/* Accueil sur téléphone et tablette debout (demande du client, 23/12/2026) : plein jour, et un seul écran avant les rayons.
+   Le film ne reste plus collé à l'écran : il défile avec la page. Les chapitres (déjà repris par « Huit familles ») n'y sont pas montrés. */
+@media (max-width: 860px) {
+  .film { --brume: #eaf2fc; margin-bottom: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+  .film__stage { position: absolute; inset: 0; height: 100%; background: linear-gradient(180deg, #c9def4 0, #dcebfa 30%, var(--brume) 60%); }
+  .film__bands { position: static; margin: 0; }
+  .film__hold, .band + .band, .film__layer + .film__layer { display: none; }
+  .film .band { position: absolute; inset: 0; z-index: 6; height: 100% !important; }
+  .band__pin { position: absolute; height: 100%; }
+  /* la brume suit le haut du texte (--texte, posé par orbite.js) et reste derrière les produits */
+  .film__veil { background: linear-gradient(180deg, rgba(234, 242, 252, 0) calc(var(--texte, 70%) - 90px), rgba(234, 242, 252, .82) calc(var(--texte, 70%) - 18px), var(--brume) calc(var(--texte, 70%) + 14px)); }
+  .film__grain { display: none; }
+  .hero .d1 { color: var(--nuit); }
+  .hero__sub { color: #1f3b69; }
+  .hero__cta .lnk { color: var(--nuit); --line-2: rgba(9, 59, 132, .5); }
+  .hdr { background: var(--nuit); }
+  .svcs::before { content: none; }
+}
+/* très petits téléphones : un titre, deux boutons sur une ligne, et la place restante pour le logo et les produits */
+@media (max-width: 345px) {
+  .hero__sub { display: none; }
+  .hero__cta { flex-wrap: nowrap; gap: 16px; margin-top: 18px; }
+  .hero__cta .btn { padding-inline: 14px; }
+  .hero__cta .btn, .hero__cta .lnk { font-size: 14px; white-space: nowrap; }
+}
+/* petits téléphones et tablettes : décor sur toute la largeur, sans bords visibles sur les côtés */
+@media (max-width: 860px) and (min-aspect-ratio: 54/100) and (max-aspect-ratio: 1/1) {
+  .film__layer { width: 100%; -webkit-mask: linear-gradient(180deg, transparent 0, #000 6%, #000 84%, transparent 100%); mask: linear-gradient(180deg, transparent 0, #000 6%, #000 84%, transparent 100%); }
+}

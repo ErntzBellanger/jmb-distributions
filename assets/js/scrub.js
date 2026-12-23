@@ -21,7 +21,10 @@
     const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
     const narrow = matchMedia('(max-width: 860px)');
     const isMobile = () => touch || narrow.matches;
-    const srcOf = (c) => (isMobile() && c.mobileClip ? c.mobileClip : c.clip);
+    // le clip mobile est cadré en hauteur : écrans étroits seulement (une tablette couchée prend le clip large)
+    const srcOf = (c) => (narrow.matches && c.mobileClip ? c.mobileClip : c.clip);
+    // opts.seul() vrai : un seul chapitre (accueil mobile), les autres sont ignorés et rien n'est téléchargé pour eux
+    const seul = () => !!(opts.seul && opts.seul());
 
     const segs = chapters.map((c, i) => ({ ...c, layer: layers[i], band: bands[i], start: 0, end: 0, current: 0, target: 0, visible: i === 0, ready: false, loading: false, failed: false }));
     let active = -1, dirty = true, raf = 0, top0 = 0, total = 1, last = performance.now();
@@ -40,12 +43,14 @@
     function measure() {
       const y = scrollY;
       top0 = root.getBoundingClientRect().top + y; vh = innerHeight; vw = innerWidth;
+      const un = seul(); segs.forEach((s, i) => { s.off = un && i > 0; });
       for (const s of segs) {
+        if (s.off) { s.visible = false; s.start = s.end = 0; continue; }
         if (s.loadedSource && s.loadedSource !== srcOf(s)) reset(s);
         const r = s.band.getBoundingClientRect();
         s.start = r.top + y - top0; s.end = s.start + r.height;
       }
-      total = Math.max(segs[segs.length - 1].end, vh);
+      total = Math.max(segs[un ? 0 : segs.length - 1].end, vh);
       dirty = true;
     }
     async function unlockVideo(v) { if (!v || !isMobile()) return; try { await v.play(); v.pause(); } catch (e) { /* iOS */ } }
@@ -78,13 +83,14 @@
       const fade = 0.1 * vh;
       let idx = 0;
       segs.forEach((s, i) => {
+        if (s.off) { s.layer.style.opacity = '0'; return; }
         if (t >= s.start) idx = i;
         // le plan joue sur une part du chapitre (play), puis se pose sur sa dernière image pendant la lecture du texte
         s.target = clamp((t - s.start) / Math.max(s.end - s.start, 1) / ((opts.play && opts.play[i]) || 1));
         if (i === 0 && idle) s.target = Math.max(s.target, idleP);
         const dist = t < s.start ? s.start - t : t > s.end ? t - s.end : 0;
         let o = smoothstep(1 - dist / Math.max(fade, 1));
-        if (i === segs.length - 1 && t > s.end) o = 1; // le dernier plan reste à l'écran pendant que la page le recouvre
+        if ((i === segs.length - 1 || segs[i + 1].off) && t > s.end) o = 1; // le dernier plan reste à l'écran pendant que la page le recouvre
         if (postersOnly) { o = i === idx ? 1 : 0; s.current = s.target; }
         s.visible = o > 0.001;
         s.layer.style.opacity = String(o);

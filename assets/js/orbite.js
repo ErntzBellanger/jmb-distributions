@@ -41,11 +41,13 @@
     const im = new Image(); im.src = `assets/img/produits/${nom}.webp`; im.alt = ''; im.decoding = 'async'; im.draggable = false; boite.append(im);
     let essais = 0; im.onerror = () => { if (essais++ < 4) setTimeout(() => { im.src = `assets/img/produits/${nom}.webp?${essais}`; }, 400 * essais); };   // réseau capricieux : on réessaie
     // surface visuelle comparable d'un produit à l'autre, sans qu'un objet très large ou très haut ne domine
-    const w = Math.min(borne(Math.sqrt(ar), .7, 1.5), 1.15 * ar); return { nom, im, w, h: w / ar, s: 0, x: 0, y: 0 };
+    return { nom, im, ar, w: 1, h: 1, s: 0, x: 0, y: 0 };
   });
   stage.querySelector('.film__veil').after(boite);
   const N = P.length, parNom = Object.fromEntries(P.map((p) => [p.nom, p]));
-  const MW = Math.max(...P.map((p) => p.w)) / 2, MH = Math.max(...P.map((p) => p.h)) / 2;
+  let MW = 1, MH = 1;
+  // téléphone : les objets très larges sont bornés plus tôt, ce qui permet d'agrandir tous les autres
+  function gabarits(mob) { P.forEach((p) => { p.w = Math.min(borne(Math.sqrt(p.ar), .7, mob ? 1.2 : 1.5), 1.15 * p.ar); p.h = p.w / p.ar; }); MW = Math.max(...P.map((p) => p.w)) / 2; MH = Math.max(...P.map((p) => p.h)) / 2; }
 
   let W = 0, H = 0, cadre = null, zones = [], rangs = [], base = 100;
   /* Contour de l'orbite : ellipse légèrement carrée (exposant 2,4), mesurée en longueur d'arc. */
@@ -79,7 +81,7 @@
     return { x: cadre.x + (0.5 + fx / 2) * cadre.w, y: cadre.y + (0.5 - fy / 2) * cadre.h, w: 400 / vw * cadre.w, h: 147 / vh * cadre.h };
   }
   function anneau(l, t, z) {   // la plus grande orbite des produits l qui tient dans la zone z sans toucher le logo
-    const g = logo(t), X = Math.min(g.x - z[0], z[2] - g.x), Y = Math.min(g.y - z[1], z[3] - g.y), n = l.length, marge = etroit.matches ? 5 : 14; let bon = null;
+    const g = logo(t), X = Math.min(g.x - z[0], z[2] - g.x), Y = Math.min(g.y - z[1], z[3] - g.y), n = l.length, marge = etroit.matches ? Math.max(6, W * .016) : 14; let bon = null;
     for (let u = 180; u >= 26; u -= 2) {
       const c = contour(Math.max(20, X - MW * u), Math.max(20, Y - MH * u)); l.forEach((p, i) => { p.s = i / n * c.P; });
       const vide = repartir(l, c, u, 0, 24); bon = { l, c, u, vide }; if (vide < u * .2) continue;
@@ -106,7 +108,7 @@
     return o;
   }
   function mesurer() {
-    W = stage.clientWidth; H = stage.clientHeight; const mob = etroit.matches;
+    W = stage.clientWidth; H = stage.clientHeight; const mob = etroit.matches; gabarits(mob);
     const couche = stage.querySelector('.film__layer'), im = couche.querySelector('img');
     const lw = couche.offsetWidth, lh = couche.offsetHeight, r = CAM[mob ? 'mobile' : 'bureau'].r, w = Math.max(lw, lh * r), h = w / r;
     const op = getComputedStyle(im).objectPosition.split(' ').map((v) => parseFloat(v) / 100), m = new DOMMatrixReadOnly(getComputedStyle(couche).transform);
@@ -114,9 +116,11 @@
     const haut = (document.getElementById('hdr') || {}).offsetHeight || 76;
     const y0 = (el) => { let y = 0; for (let e = el; e && !e.classList.contains('band__pin'); e = e.offsetParent) y += e.offsetTop; return y; };
     const bl = film.querySelector('.hero__bl'), caps = [...film.querySelectorAll('.cap')], cap = caps[caps.length - 1], b = mob ? 6 : 24;
-    zones = [zoneOrbite(4, [b, haut + 4, W - b, y0(bl) - (mob ? 8 : 14)]),
-      mob ? zoneOrbite(32, [b, haut + 4, W - b, y0(cap) - 8]) : zoneOrbite(32, [cap.offsetLeft + 440, haut + 4, W - b, H - 24])];
-    rangs = RAYONS.map((l, i) => l && rangees(l, mob ? 16 : Math.max(cap.offsetLeft + 480, W * .42), W - (mob ? 16 : 44), mob ? y0(caps[i - 1]) - 16 : H - 52, (mob ? .25 : .54) * H));
+    // téléphone : l'accueil seul, donc une seule orbite et pas de rangées par rayon
+    stage.style.setProperty('--texte', y0(bl).toFixed(0) + 'px');
+    const accueil = zoneOrbite(4, [b, haut + (mob ? 10 : 4), W - b, y0(bl) - (mob ? 12 : 14)]);
+    zones = [accueil, mob ? accueil : zoneOrbite(32, [cap.offsetLeft + 440, haut + 4, W - b, H - 24])];
+    rangs = RAYONS.map((l) => (l && !mob ? rangees(l, Math.max(cap.offsetLeft + 480, W * .42), W - 44, H - 52, .54 * H) : {}));
     base = Math.max(...zones.flat().map((z) => z.u), ...rangs.filter(Boolean).flatMap((o) => Object.values(o).map((v) => v.u)));
     P.forEach((p) => { p.im.style.width = (p.w * base).toFixed(1) + 'px'; p.im.style.height = (p.h * base).toFixed(1) + 'px'; });
     zoneActive = -1;
@@ -153,7 +157,7 @@
       p.im.style.opacity = p.op.toFixed(3); if (p.vu !== 1 && p.im.complete && p.im.naturalWidth) { p.im.style.visibility = 'visible'; p.vu = 1; }
     }));
   }
-  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(mesurer, 120); });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) mesurer(); }, 120); });   // la barre d'adresse du téléphone qui se cache ne relance rien
   mesurer(); if (document.fonts) document.fonts.ready.then(mesurer);
   // mesures : utilisées par tools/jmb_test.mjs (écarts entre produits, position du logo)
   window.ORBITE = { avancer, mesurer, tourner(v) { angle = v; }, relayer(v) { relais = v; },

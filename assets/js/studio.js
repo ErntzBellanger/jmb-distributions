@@ -21,7 +21,7 @@
   const film = document.getElementById('film'), pied = $('.ft__bot'); let prevu = 0;
   const placer = () => {
     prevu = 0;
-    haut.classList.toggle('is-on', film ? film.getBoundingClientRect().bottom < innerHeight * 1.5 : scrollY > innerHeight * .5);
+    haut.classList.toggle('is-on', film && film.offsetHeight > innerHeight * 1.6 ? film.getBoundingClientRect().bottom < innerHeight * 1.5 : scrollY > innerHeight * .5);
     // en bas de page, elle monte pour laisser lisible la dernière ligne
     haut.style.setProperty('--monte', -Math.max(0, pied ? innerHeight - pied.getBoundingClientRect().top : 0).toFixed(0) + 'px');
   };
