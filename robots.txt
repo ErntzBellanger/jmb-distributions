@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://erntzbellanger.github.io/jmb-distributions/sitemap.xml

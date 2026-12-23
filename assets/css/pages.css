@@ -70,3 +70,12 @@
   .pr .p { margin: 6px 0 14px; font-size: 15px; line-height: 1.38; }
   .pr .btn { padding: 0 14px; height: 44px; font-size: 14px; }
 }
+
+/* Conseils sous les fiches */
+.pg__guide { padding-top: 0; }
+.pg__guide .d2 { margin-bottom: clamp(28px, 3.4vw, 44px); }
+.guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
+.guide .d4 { font-size: 21px; line-height: 1.22; margin-bottom: 10px; text-wrap: balance; }
+.guide .p { font-size: 17px; line-height: 1.5; max-width: 30em; text-wrap: pretty; }
+.guide .lnk { display: inline; font: inherit; color: var(--tx); }
+@media (max-width: 860px) { .guide { grid-template-columns: 1fr; gap: 26px; } }
